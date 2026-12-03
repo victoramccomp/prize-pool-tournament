@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Premiação TCG — League Cup e League Challenge</title>
+  <link rel="icon" href="img/favicon.png">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <img src="img/v-logo.webp" alt="" class="logo">
+    <div>
+      <h1>Premiação TCG</h1>
+      <p>Divisão da pool de inscrições em <strong>League Cup</strong> e <strong>League Challenge</strong> de Pokémon Estampas Ilustradas</p>
+    </div>
+  </header>
+
+  <main class="grade">
+    <!-- ===================== ENTRADAS ===================== -->
+    <form id="form" class="painel entradas" autocomplete="off">
+      <fieldset>
+        <legend>Evento</legend>
+        <div class="segmentado" role="radiogroup" aria-label="Tipo de evento">
+          <label><input type="radio" name="tipo" value="cup" checked><span>League Cup</span></label>
+          <label><input type="radio" name="tipo" value="challenge"><span>League Challenge</span></label>
+        </div>
+        <p class="dica" id="dica-tipo"></p>
+        <label class="campo">
+          <span>Temporada (Championship Series)</span>
+          <select name="temporada" id="temporada"></select>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Inscrição</legend>
+        <label class="campo">
+          <span>Valor da inscrição</span>
+          <span class="moeda"><i>R$</i><input type="number" name="inscricao" min="0" step="0.01" value="50" inputmode="decimal"></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" name="valoresPorCategoria" id="valoresPorCategoria">
+          <span>Valor diferente por categoria</span>
+        </label>
+        <div class="valores-cat" id="valores-cat" hidden>
+          <label class="campo"><span>Junior</span><span class="moeda"><i>R$</i><input type="number" name="inscricao_junior" min="0" step="0.01" value="30" inputmode="decimal"></span></label>
+          <label class="campo"><span>Senior</span><span class="moeda"><i>R$</i><input type="number" name="inscricao_senior" min="0" step="0.01" value="40" inputmode="decimal"></span></label>
+          <label class="campo"><span>Masters</span><span class="moeda"><i>R$</i><input type="number" name="inscricao_masters" min="0" step="0.01" value="50" inputmode="decimal"></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Jogadores por categoria</legend>
+        <div class="jogadores" id="jogadores"></div>
+        <p class="total-jog" id="total-jog"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Loja / organizador</legend>
+        <div class="campo">
+          <span>Retenção da loja</span>
+          <div class="retencao">
+            <select name="taxaModo" id="taxaModo" aria-label="Tipo de retenção">
+              <option value="pct">% da arrecadação</option>
+              <option value="jogador">R$ por jogador</option>
+              <option value="total">R$ fixo (total)</option>
+            </select>
+            <span class="moeda" id="taxa-caixa"><i id="taxa-un">%</i><input type="number" name="taxa" id="taxa" min="0" step="0.5" value="10" inputmode="decimal" aria-label="Valor da retenção"></span>
+          </div>
+        </div>
+        <div class="duas">
+          <label class="campo">
+            <span>Custos fixos</span>
+            <span class="moeda"><i>R$</i><input type="number" name="custos" min="0" step="0.01" value="0" inputmode="decimal"></span>
+          </label>
+          <label class="campo">
+            <span>Bônus da loja (soma à pool)</span>
+            <span class="moeda"><i>R$</i><input type="number" name="bonus" min="0" step="0.01" value="0" inputmode="decimal"></span>
+          </label>
+          <label class="campo">
+            <span>Preço do booster (opcional)</span>
+            <span class="moeda"><i>R$</i><input type="number" name="booster" min="0" step="0.01" value="0" inputmode="decimal"></span>
+          </label>
+        </div>
+        <p class="dica">Retenção em R$ fixo, custos fixos e bônus são repartidos entre as categorias pelo número de jogadores.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Distribuição</legend>
+        <label class="campo">
+          <span>Modelo</span>
+          <select name="modelo" id="modelo">
+            <option value="padrao">Padrão (peso 1/posição)</option>
+            <option value="equilibrado">Equilibrado (mais gente leva mais)</option>
+            <option value="concentrado">Concentrado no topo</option>
+            <option value="personalizado">Personalizado</option>
+          </select>
+        </label>
+        <div class="personal" id="personal" hidden>
+          <p class="dica">Peso <strong>por jogador</strong> em cada faixa. Os pesos são normalizados para fechar 100% da pool.</p>
+          <div class="duas" id="personal-campos"></div>
+        </div>
+        <label class="campo">
+          <span>Colocações premiadas</span>
+          <select name="vagas" id="vagas">
+            <option value="auto">Automático (pelo nº de jogadores)</option>
+            <option value="1">Só o 1º</option>
+            <option value="2">Top 2</option>
+            <option value="3">Top 3</option>
+            <option value="4">Top 4</option>
+            <option value="6">Top 6</option>
+            <option value="8">Top 8</option>
+            <option value="12">Top 12</option>
+            <option value="16">Top 16</option>
+            <option value="32">Top 32</option>
+          </select>
+        </label>
+        <label class="check">
+          <input type="checkbox" name="agrupar" checked>
+          <span>Faixas empatadas (3º–4º, 5º–8º… recebem igual)</span>
+        </label>
+        <div class="duas">
+          <label class="campo">
+            <span>Arredondar prêmios</span>
+            <select name="arredondar">
+              <option value="1">Centavos</option>
+              <option value="100">R$ 1</option>
+              <option value="500" selected>R$ 5</option>
+              <option value="1000">R$ 10</option>
+              <option value="booster">Booster inteiro</option>
+            </select>
+          </label>
+          <label class="campo">
+            <span>Sobra do arredondamento</span>
+            <select name="sobra">
+              <option value="primeiro">Soma ao 1º lugar</option>
+              <option value="loja">Fica com a loja</option>
+              <option value="proximo">Guarda p/ próximo evento</option>
+            </select>
+          </label>
+        </div>
+      </fieldset>
+
+      <button type="button" class="botao secundario" id="restaurar">Restaurar valores padrão</button>
+    </form>
+
+    <!-- ===================== RESULTADO ===================== -->
+    <section class="resultado" aria-live="polite">
+      <div class="painel resumo" id="resumo"></div>
+      <div id="avisos"></div>
+      <div id="categorias" class="categorias"></div>
+      <div class="acoes">
+        <button type="button" class="botao" id="copiar">Copiar premiação (texto)</button>
+        <button type="button" class="botao secundario" id="imprimir">Imprimir</button>
+        <span class="copiado" id="copiado" hidden>Copiado!</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== REGRAS OFICIAIS ===================== -->
+  <section class="painel regras">
+    <h2>Regras oficiais usadas no cálculo</h2>
+
+    <div class="regras-grade">
+      <div>
+        <h3>Categorias (temporada <span class="tmp-atual"></span>)</h3>
+        <table class="tabela" id="tabela-categorias"></table>
+        <p class="dica">A categoria é definida pelo <strong>ano de nascimento</strong> no início da temporada e não muda até o fim dela (handbook, seção 4.2). A temporada vai de julho a junho.</p>
+        <div class="qual">
+          <label class="campo">
+            <span>Descobrir a categoria — ano de nascimento</span>
+            <input type="number" id="ano-nasc" min="1900" max="2100" placeholder="ex.: 2013" inputmode="numeric">
+          </label>
+          <p id="qual-resultado" class="qual-resultado"></p>
+        </div>
+      </div>
+
+      <div>
+        <h3>Age-Modified (categorias pequenas)</h3>
+        <p>Com <strong>menos de 6 jogadores</strong> em uma categoria, o Swiss vira <em>Age-Modified</em> (seção 4.3.1.1):</p>
+        <ul>
+          <li>Junior com menos de 6 → joga com Senior; se ainda faltar, Junior + Senior jogam com Masters.</li>
+          <li>Junior com 6+ e Senior com menos de 6 → Senior joga com Masters.</li>
+          <li>Só Masters com menos de 6 → Masters joga com Senior.</li>
+        </ul>
+        <p>As categorias só dividem os <strong>pareamentos do Swiss</strong>. A classificação e o top cut são <strong>sempre separados por categoria</strong> — por isso a premiação também é calculada por categoria.</p>
+        <p>Mínimo oficial do torneio: <strong>4 competidores</strong> e 3 rodadas completas (seção 4.3.1).</p>
+      </div>
+
+      <div>
+        <h3>Rodadas e top cut</h3>
+        <table class="tabela compacta" id="tabela-estrutura"></table>
+        <p class="dica" id="dica-estrutura"></p>
+      </div>
+
+      <div>
+        <h3>Inscrição e prêmios</h3>
+        <p>O organizador <strong>pode cobrar inscrição</strong> e pode complementar a premiação oficial; a Play! Pokémon não faz recomendação de valores, só exige que sejam seguidas as leis locais (seções 3.3.1 e 3.7).</p>
+        <p>Os produtos promocionais oficiais <strong>não podem ser vendidos</strong> e devem ser entregues como indicado (seção 3.7.3) — por isso ficam fora da pool em dinheiro.</p>
+        <p>Jogador desclassificado não recebe prêmio e a classificação dos demais é ajustada (seção 3.7.2).</p>
+        <p class="dica"><strong>Não é regra oficial:</strong> o número automático de colocações premiadas e os modelos de divisão são sugestões desta página. As faixas acompanham os marcos oficiais de top cut e de pontos (3º–4º pontuam a partir de 8 jogadores; 5º–8º a partir de 32).</p>
+      </div>
+    </div>
+
+    <p class="fontes">
+      Fontes: <a href="https://www.pokemon.com/us/play-pokemon/about/tournaments-rules-and-resources" target="_blank" rel="noopener">Play! Pokémon Tournament Rules Handbook</a> (revisão de 04/12/2024: seções 3.3.1, 3.7, 4.2, 4.3.1, 4.3.1.1 e 4.6.3.2) ·
+      <a href="https://www.pokemon.com/uk/play-pokemon/about/tournaments-glossary" target="_blank" rel="noopener">Glossário de torneios Play! Pokémon</a> ·
+      categorias de 2027 confirmadas em <a href="https://www.playnews.gg/en/guides/pokemon-champions-what-the-2027-season-changes-for-competing-junior-version-on-september-9-switch-consoles-first-global-challenge-on-the-24th" target="_blank" rel="noopener">PlayNews</a>.
+      Confira sempre a versão vigente do handbook em play.pokemon.com.
+    </p>
+  </section>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
